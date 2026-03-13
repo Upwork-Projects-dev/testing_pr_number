@@ -1,0 +1,40 @@
+name: Test PR Number
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  pull-requests: read
+  contents: read
+
+jobs:
+  test-pr-number:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Get PR Number
+        id: get-pr
+        run: |
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            echo "PR_NUMBER=${{ github.event.number }}" >> $GITHUB_ENV
+            echo "PR_NUMBER=${{ github.event.number }}" >> $GITHUB_OUTPUT
+            echo "Event is pull_request - PR Number: ${{ github.event.number }}"
+          else
+            echo "PR_NUMBER=push-${{ github.run_number }}" >> $GITHUB_ENV
+            echo "PR_NUMBER=push-${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "Event is push - Using run number: ${{ github.run_number }}"
+          fi
+      
+      - name: Display PR Number
+        run: |
+          echo "PR_NUMBER from env: ${{ env.PR_NUMBER }}"
+          echo "PR_NUMBER from steps: ${{ steps.get-pr.outputs.PR_NUMBER }}"
+          echo "github.event_name: ${{ github.event_name }}"
+          echo "github.event.number: ${{ github.event.number }}"
