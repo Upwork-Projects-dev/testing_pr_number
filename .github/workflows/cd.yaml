@@ -17,24 +17,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       
-      - name: Get PR Number
-        id: get-pr
+      - name: Get and Display PR Number
         run: |
-          if [ "${{ github.event_name }}" == "pull_request" ]; then
-            echo "PR_NUMBER=${{ github.event.number }}" >> $GITHUB_ENV
-            echo "PR_NUMBER=${{ github.event.number }}" >> $GITHUB_OUTPUT
-            echo "Event is pull_request - PR Number: ${{ github.event.number }}"
-          else
-            echo "PR_NUMBER=push-${{ github.run_number }}" >> $GITHUB_ENV
-            echo "PR_NUMBER=push-${{ github.run_number }}" >> $GITHUB_OUTPUT
-            echo "Event is push - Using run number: ${{ github.run_number }}"
-          fi
-      
-      - name: Display PR Number
-        run: |
-          echo "PR_NUMBER from env: ${{ env.PR_NUMBER }}"
-          echo "PR_NUMBER from steps: ${{ steps.get-pr.outputs.PR_NUMBER }}"
+          echo "===================================="
+          echo "Testing PR Number Capture"
+          echo "===================================="
           echo "github.event_name: ${{ github.event_name }}"
           echo "github.event.number: ${{ github.event.number }}"
+          
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            echo "✅ This is a PULL REQUEST"
+            echo "PR_NUMBER=${{ github.event.number }}" >> $GITHUB_ENV
+            echo "PR Number: ${{ github.event.number }}"
+          else
+            echo "📦 This is a PUSH event"
+            echo "PR_NUMBER=push-${{ github.run_number }}" >> $GITHUB_ENV
+            echo "Using run number: ${{ github.run_number }}"
+          fi
+          
+          echo "===================================="
+          echo "Final PR_NUMBER: ${{ env.PR_NUMBER }}"
+          echo "===================================="
+      
+      - name: Verify PR Number
+        run: |
+          echo "PR_NUMBER from environment: $PR_NUMBER"
+          echo "PR_NUMBER from env context: ${{ env.PR_NUMBER }}"
